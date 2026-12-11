@@ -39,4 +39,16 @@ func main() {
 	fmt.Printf("Target: %s\n", target)
 	fmt.Printf("Status: %s\n", resp.Status)
 
+	// check if TLS connection info is available
+	if resp.TLS != nil && len(resp.TLS.PeerCertificates) > 0 {
+		// PeerCertificates[0] is the server's leaf certificate
+		cert := resp.TLS.PeerCertificates[0]
+		daysLeft := int(time.Until(cert.NotAfter).Hours() / 24)
+
+		fmt.Println("\n--- TLS Certificate ---")
+		fmt.Printf("Issuer:     %s\n", cert.Issuer.CommonName)
+		fmt.Printf("Expires on: %s (%d days left)\n", cert.NotAfter.Format("2006-01-02"), daysLeft)
+	} else {
+		fmt.Println("\nNo TLS certificate found.")
+	}
 }
